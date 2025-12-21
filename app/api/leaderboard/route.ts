@@ -21,7 +21,8 @@ export async function GET() {
         })).sort((a, b) => b.score - a.score)
 
         return NextResponse.json(leaderboard)
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to fetch leaderboard' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Leaderboard GET error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to fetch leaderboard' }, { status: 500 })
     }
 }
