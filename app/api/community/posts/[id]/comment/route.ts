@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(
     request: Request,
     { params }: { params: { id: string } }
@@ -24,7 +26,8 @@ export async function POST(
         })
 
         return NextResponse.json(comment)
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to add comment' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Post COMMENT error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to add comment' }, { status: 500 })
     }
 }

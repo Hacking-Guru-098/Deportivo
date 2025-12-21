@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(
     request: Request,
     { params }: { params: { id: string } }
@@ -12,7 +14,8 @@ export async function POST(
             data: { rating: parseInt(rating) }
         })
         return NextResponse.json(workout)
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to rate workout' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Workout RATE error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to rate workout' }, { status: 500 })
     }
 }
