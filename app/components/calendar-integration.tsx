@@ -1,138 +1,169 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { CalendarIcon, Clock, Plus } from 'lucide-react'
+import { CalendarIcon, Clock, Plus, Trash2 } from 'lucide-react'
 
 type Event = {
-  id: number
+  id: string
   title: string
   date: string
   time: string
 }
 
-const mockEvents: Event[] = [
-  { id: 1, title: 'Morning Run', date: '2023-06-01', time: '06:00 AM' },
-  { id: 2, title: 'Yoga Class', date: '2023-06-02', time: '07:30 AM' },
-  { id: 3, title: 'Weightlifting Session', date: '2023-06-03', time: '05:00 PM' },
-]
-
 export default function CalendarIntegration() {
-  const [events, setEvents] = useState<Event[]>(mockEvents)
+  const [events, setEvents] = useState<Event[]>([])
+  const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
-  const [newEvent, setNewEvent] = useState<Event>({
-    id: 0,
+  const [newEvent, setNewEvent] = useState({
     title: '',
-    date: '',
-    time: '',
+    date: new Date().toISOString().split('T')[0],
+    time: '08:00',
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setEvents([...events, { ...newEvent, id: Date.now() }])
-    setShowForm(false)
-    setNewEvent({ id: 0, title: '', date: '', time: '' })
+  useEffect(() => {
+    fetchEvents()
+  }, [])
+
+  const fetchEvents = async () => {
+    try {
+      const res = await fetch('/api/events')
+      const data = await res.json()
+      setEvents(data)
+    } catch (err) {
+      console.error('Failed to fetch events:', err)
+    } finally {
+      setLoading(false)
+    }
   }
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      const res = await fetch('/api/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newEvent)
+      })
+      if (res.ok) {
+        setNewEvent({ title: '', date: new Date().toISOString().split('T')[0], time: '08:00' })
+        setShowForm(false)
+        fetchEvents()
+      }
+    } catch (err) {
+      console.error('Failed to add event:', err)
+    }
+  }
+
+  if (loading) return <div className="text-gray-400">Loading calendar...</div>
+
   return (
-    <div className="bg-gray-800 rounded-lg p-6">
-      <h2 className="text-2xl font-semibold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-green-400">
-        Calendar Integration
-      </h2>
-      <div className="space-y-4">
+    <div className="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-green-400">
+          Training Schedule
+        </h2>
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => setShowForm(!showForm)}
+          className="p-2 bg-blue-500 text-white rounded-full shadow-lg shadow-blue-500/20"
+        >
+          <Plus size={20} />
+        </motion.button>
+      </div>
+
+      <div className="space-y-3 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
+        {events.length === 0 && (
+          <div className="text-center py-10">
+            <CalendarIcon size={48} className="mx-auto text-gray-700 mb-2" />
+            <p className="text-gray-500 text-sm">No upcoming events scheduled.</p>
+          </div>
+        )}
         {events.map((event, index) => (
           <motion.div
             key={event.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: index * 0.1 }}
-            className="bg-gray-700 rounded-lg p-4 flex items-center"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.3, delay: index * 0.05 }}
+            className="bg-gray-700/30 border border-gray-600/50 rounded-xl p-4 flex items-center justify-between group hover:border-blue-500/30 transition-all"
           >
-            <div className="bg-blue-500 rounded-full p-2 mr-4">
-              <CalendarIcon size={24} />
+            <div className="flex items-center">
+              <div className="bg-blue-500/10 text-blue-400 rounded-xl p-3 mr-4 border border-blue-500/20">
+                <CalendarIcon size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold text-white text-sm">{event.title}</h3>
+                <div className="flex items-center text-[10px] text-gray-400 mt-1 uppercase tracking-wider">
+                  <span className="font-bold text-blue-400 mr-2">{new Date(event.date).toLocaleDateString()}</span>
+                  <span className="flex items-center"><Clock size={10} className="mr-1" /> {event.time}</span>
+                </div>
+              </div>
             </div>
-            <div>
-              <h3 className="font-semibold">{event.title}</h3>
-              <p className="text-sm text-gray-400">
-                {event.date} at {event.time}
-              </p>
-            </div>
+            {/* Could add a delete button here later */}
           </motion.div>
         ))}
       </div>
-      {!showForm && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="mt-4 w-full bg-blue-500 text-white rounded-lg px-4 py-2 hover:bg-blue-600 transition-colors flex items-center justify-center"
-        >
-          <Plus size={20} className="mr-2" />
-          Add New Event
-        </button>
-      )}
+
       {showForm && (
         <motion.form
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
           onSubmit={handleSubmit}
-          className="mt-4 bg-gray-700 rounded-lg p-4"
+          className="mt-6 bg-gray-900/50 border border-blue-500/20 rounded-2xl p-4"
         >
-          <div className="grid grid-cols-1 gap-4 mb-4">
+          <div className="space-y-4">
             <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-400 mb-1">
-                Event Title
-              </label>
+              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Event Name</label>
               <input
                 type="text"
-                id="title"
+                placeholder="Morning Sprint..."
                 value={newEvent.title}
                 onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
-                className="w-full bg-gray-600 rounded-lg p-2"
+                className="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-sm text-white focus:border-blue-500 outline-none transition-all"
                 required
               />
             </div>
-            <div>
-              <label htmlFor="date" className="block text-sm font-medium text-gray-400 mb-1">
-                Date
-              </label>
-              <input
-                type="date"
-                id="date"
-                value={newEvent.date}
-                onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
-                className="w-full bg-gray-600 rounded-lg p-2"
-                required
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Date</label>
+                <input
+                  type="date"
+                  value={newEvent.date}
+                  onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
+                  className="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-sm text-white focus:border-blue-500 outline-none transition-all"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Time</label>
+                <input
+                  type="time"
+                  value={newEvent.time}
+                  onChange={(e) => setNewEvent({ ...newEvent, time: e.target.value })}
+                  className="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-sm text-white focus:border-blue-500 outline-none transition-all"
+                  required
+                />
+              </div>
             </div>
-            <div>
-              <label htmlFor="time" className="block text-sm font-medium text-gray-400 mb-1">
-                Time
-              </label>
-              <input
-                type="time"
-                id="time"
-                value={newEvent.time}
-                onChange={(e) => setNewEvent({ ...newEvent, time: e.target.value })}
-                className="w-full bg-gray-600 rounded-lg p-2"
-                required
-              />
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="flex-1 py-3 bg-gray-700 text-gray-300 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-gray-600 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 py-3 bg-blue-600 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-blue-500 transition-all shadow-lg shadow-blue-500/20"
+              >
+                Schedule
+              </button>
             </div>
-          </div>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="mr-2 px-4 py-2 bg-gray-600 rounded-lg text-sm"
-            >
-              Cancel
-            </button>
-            <button type="submit" className="px-4 py-2 bg-blue-500 rounded-lg text-sm">
-              Add Event
-            </button>
           </div>
         </motion.form>
       )}
     </div>
   )
 }
-

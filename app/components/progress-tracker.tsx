@@ -1,24 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Camera, Plus, Ruler } from 'lucide-react'
 
 type Measurement = {
+  id?: string
   date: string
   weight: number
   bodyFat: number
   muscleMass: number
 }
 
-const mockMeasurements: Measurement[] = [
-  { date: '2023-05-01', weight: 180, bodyFat: 20, muscleMass: 140 },
-  { date: '2023-05-15', weight: 178, bodyFat: 19, muscleMass: 141 },
-  { date: '2023-05-29', weight: 176, bodyFat: 18, muscleMass: 142 },
-]
-
 export default function ProgressTracker() {
-  const [measurements, setMeasurements] = useState<Measurement[]>(mockMeasurements)
+  const [measurements, setMeasurements] = useState<Measurement[]>([])
+  const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [newMeasurement, setNewMeasurement] = useState<Measurement>({
     date: new Date().toISOString().split('T')[0],
@@ -27,17 +23,46 @@ export default function ProgressTracker() {
     muscleMass: 0,
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setMeasurements([...measurements, newMeasurement])
-    setShowForm(false)
-    setNewMeasurement({
-      date: new Date().toISOString().split('T')[0],
-      weight: 0,
-      bodyFat: 0,
-      muscleMass: 0,
-    })
+  useEffect(() => {
+    fetchMeasurements()
+  }, [])
+
+  const fetchMeasurements = async () => {
+    try {
+      const res = await fetch('/api/measurements')
+      const data = await res.json()
+      setMeasurements(data)
+    } catch (err) {
+      console.error('Failed to fetch measurements:', err)
+    } finally {
+      setLoading(false)
+    }
   }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      const res = await fetch('/api/measurements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newMeasurement)
+      })
+      if (res.ok) {
+        setShowForm(false)
+        setNewMeasurement({
+          date: new Date().toISOString().split('T')[0],
+          weight: 0,
+          bodyFat: 0,
+          muscleMass: 0,
+        })
+        fetchMeasurements()
+      }
+    } catch (err) {
+      console.error('Failed to save measurement:', err)
+    }
+  }
+
+  if (loading) return <div className="p-4 text-gray-400">Loading progress...</div>
 
   return (
     <div className="bg-gray-800 rounded-lg p-6">
@@ -49,111 +74,122 @@ export default function ProgressTracker() {
           <h3 className="text-xl font-semibold mb-3">Progress Photos</h3>
           <div className="grid grid-cols-3 gap-2">
             {[1, 2, 3].map((photo) => (
-              <div key={photo} className="aspect-square bg-gray-700 rounded-lg flex items-center justify-center">
-                <Camera size={24} className="text-gray-400" />
+              <div key={photo} className="aspect-square bg-gray-700 rounded-lg flex items-center justify-center border border-gray-600 hover:border-blue-500 transition-colors cursor-pointer group">
+                <Camera size={24} className="text-gray-500 group-hover:text-blue-400 transition-colors" />
               </div>
             ))}
           </div>
-          <button className="w-full mt-4 bg-blue-500 text-white rounded-lg px-4 py-2 hover:bg-blue-600 transition-colors flex items-center justify-center">
+          <button className="w-full mt-4 bg-blue-500/10 text-blue-400 border border-blue-500/50 rounded-lg px-4 py-3 hover:bg-blue-500 hover:text-white transition-all flex items-center justify-center font-semibold">
             <Plus size={20} className="mr-2" />
             Add New Photo
           </button>
         </div>
         <div>
-          <h3 className="text-xl font-semibold mb-3">Body Measurements</h3>
-          {measurements.map((measurement, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: index * 0.1 }}
-              className="bg-gray-700 rounded-lg p-3 mb-2"
-            >
-              <p className="text-sm text-gray-400 mb-1">{measurement.date}</p>
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <p className="text-xs text-gray-400">Weight</p>
-                  <p className="font-semibold">{measurement.weight} lbs</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-400">Body Fat</p>
-                  <p className="font-semibold">{measurement.bodyFat}%</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-400">Muscle Mass</p>
-                  <p className="font-semibold">{measurement.muscleMass} lbs</p>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-          {!showForm && (
+          <div className="flex justify-between items-center mb-3">
+            <h3 className="text-xl font-semibold">Body Measurements</h3>
             <button
-              onClick={() => setShowForm(true)}
-              className="w-full mt-4 bg-blue-500 text-white rounded-lg px-4 py-2 hover:bg-blue-600 transition-colors flex items-center justify-center"
+              onClick={() => setShowForm(!showForm)}
+              className="p-2 bg-gray-700 rounded-full hover:bg-gray-600 transition-colors"
             >
-              <Ruler size={20} className="mr-2" />
-              Add New Measurement
+              <Plus size={20} className={showForm ? 'rotate-45 transition-transform' : 'transition-transform'} />
             </button>
-          )}
+          </div>
+
+          <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+            {measurements.length === 0 && <p className="text-gray-500 text-center py-4">No measurements yet.</p>}
+            {measurements.map((measurement, index) => (
+              <motion.div
+                key={measurement.id || index}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3, delay: index * 0.05 }}
+                className="bg-gray-700/50 border border-gray-600 rounded-xl p-4 hover:border-blue-500/50 transition-colors"
+              >
+                <div className="flex justify-between items-center mb-2">
+                  <p className="text-xs font-bold text-blue-400 uppercase tracking-wider">{new Date(measurement.date).toLocaleDateString()}</p>
+                </div>
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="text-center">
+                    <p className="text-[10px] text-gray-400 uppercase">Weight</p>
+                    <p className="font-bold text-white">{measurement.weight}<span className="text-[10px] ml-0.5">lbs</span></p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-[10px] text-gray-400 uppercase">Body Fat</p>
+                    <p className="font-bold text-white">{measurement.bodyFat}<span className="text-[10px] ml-0.5">%</span></p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-[10px] text-gray-400 uppercase">Muscle</p>
+                    <p className="font-bold text-white">{measurement.muscleMass}<span className="text-[10px] ml-0.5">lbs</span></p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
           {showForm && (
             <motion.form
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
               onSubmit={handleSubmit}
-              className="mt-4 bg-gray-700 rounded-lg p-4"
+              className="mt-4 bg-gray-700 border border-blue-500/30 rounded-xl p-4 overflow-hidden"
             >
-              <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="grid grid-cols-3 gap-3 mb-4">
+                <div className="col-span-3">
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Date</label>
+                  <input
+                    type="date"
+                    value={newMeasurement.date}
+                    onChange={(e) => setNewMeasurement({ ...newMeasurement, date: e.target.value })}
+                    className="w-full bg-gray-800 border border-gray-600 rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-blue-500 outline-none"
+                    required
+                  />
+                </div>
                 <div>
-                  <label htmlFor="weight" className="block text-sm font-medium text-gray-400 mb-1">
-                    Weight (lbs)
+                  <label className="block text-xs font-medium text-gray-400 mb-1 flex items-center">
+                    Weight
                   </label>
                   <input
                     type="number"
-                    id="weight"
+                    step="0.1"
                     value={newMeasurement.weight}
                     onChange={(e) => setNewMeasurement({ ...newMeasurement, weight: parseFloat(e.target.value) })}
-                    className="w-full bg-gray-600 rounded-lg p-2"
+                    className="w-full bg-gray-800 border border-gray-600 rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-blue-500 outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label htmlFor="bodyFat" className="block text-sm font-medium text-gray-400 mb-1">
-                    Body Fat %
-                  </label>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Body Fat%</label>
                   <input
                     type="number"
-                    id="bodyFat"
+                    step="0.1"
                     value={newMeasurement.bodyFat}
                     onChange={(e) => setNewMeasurement({ ...newMeasurement, bodyFat: parseFloat(e.target.value) })}
-                    className="w-full bg-gray-600 rounded-lg p-2"
+                    className="w-full bg-gray-800 border border-gray-600 rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-blue-500 outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label htmlFor="muscleMass" className="block text-sm font-medium text-gray-400 mb-1">
-                    Muscle Mass (lbs)
-                  </label>
+                  <label className="block text-xs font-medium text-gray-400 mb-1">Muscle lbs</label>
                   <input
                     type="number"
-                    id="muscleMass"
+                    step="0.1"
                     value={newMeasurement.muscleMass}
                     onChange={(e) => setNewMeasurement({ ...newMeasurement, muscleMass: parseFloat(e.target.value) })}
-                    className="w-full bg-gray-600 rounded-lg p-2"
+                    className="w-full bg-gray-800 border border-gray-600 rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-blue-500 outline-none"
                     required
                   />
                 </div>
               </div>
-              <div className="flex justify-end">
+              <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="mr-2 px-4 py-2 bg-gray-600 rounded-lg text-sm"
+                  className="flex-1 px-4 py-2 bg-gray-600 rounded-lg text-xs font-bold uppercase transition-colors hover:bg-gray-500"
                 >
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-2 bg-blue-500 rounded-lg text-sm">
-                  Add Measurement
+                <button type="submit" className="flex-1 px-4 py-2 bg-blue-600 rounded-lg text-xs font-bold uppercase transition-all hover:bg-blue-500 shadow-lg shadow-blue-500/20">
+                  Save
                 </button>
               </div>
             </motion.form>
@@ -163,4 +199,3 @@ export default function ProgressTracker() {
     </div>
   )
 }
-

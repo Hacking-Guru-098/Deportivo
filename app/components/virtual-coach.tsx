@@ -15,16 +15,25 @@ export default function VirtualCoach() {
   ])
   const [input, setInput] = useState('')
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (input.trim() === '') return
 
-    setMessages(prev => [...prev, { sender: 'user', content: input }])
+    const userMessage: Message = { sender: 'user', content: input }
+    setMessages(prev => [...prev, userMessage])
     setInput('')
 
-    // Simulate coach response (in a real app, this would call an AI service)
-    setTimeout(() => {
-      setMessages(prev => [...prev, { sender: 'coach', content: 'Thank you for your message. I\'m here to help you achieve your fitness goals. Could you please provide more details about your current fitness routine and goals?' }])
-    }, 1000)
+    try {
+      const res = await fetch('/api/coach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: input })
+      })
+      const data = await res.json()
+      setMessages(prev => [...prev, data])
+    } catch (err) {
+      console.error('Failed to get coach response:', err)
+      setMessages(prev => [...prev, { sender: 'coach', content: "Sorry, I'm having trouble connecting right now." }])
+    }
   }
 
   return (
@@ -46,9 +55,8 @@ export default function VirtualCoach() {
                 <MessageSquare size={20} />
               </div>
             )}
-            <div className={`rounded-lg p-3 max-w-[70%] ${
-              message.sender === 'user' ? 'bg-green-500' : 'bg-gray-700'
-            }`}>
+            <div className={`rounded-lg p-3 max-w-[70%] ${message.sender === 'user' ? 'bg-green-500' : 'bg-gray-700'
+              }`}>
               {message.content}
             </div>
             {message.sender === 'user' && (

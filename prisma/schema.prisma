@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  workouts  Workout[]
+  meals     Meal[]
+  posts     Post[]
+  comments  Comment[]
+  badges    Badge[]
+  measurements Measurement[]
+  events       Event[]
+  devices      Device[]
+}
+
+model Workout {
+  id        String     @id @default(cuid())
+  title     String
+  date      String
+  duration  Int
+  rating    Int
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  exercises Exercise[]
+}
+
+model Exercise {
+  id        String  @id @default(cuid())
+  name      String
+  sets      Int
+  reps      Int
+  weight    Int
+  workoutId String
+  workout   Workout @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+}
+
+model Meal {
+  id       String @id @default(cuid())
+  name     String
+  calories Int
+  protein  Int
+  carbs    Int
+  fat      Int
+  date     String
+  userId   String
+  user     User   @relation(fields: [userId], references: [id])
+}
+
+model Post {
+  id        String    @id @default(cuid())
+  content   String
+  type      String
+  likes     Int       @default(0)
+  createdAt DateTime  @default(now())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  comments  Comment[]
+  tags      Tag[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  name  String @unique
+  posts Post[]
+}
+
+model Badge {
+  id          String @id @default(cuid())
+  name        String
+  description String
+  icon        String
+  users       User[]
+}
+
+model Measurement {
+  id         String   @id @default(cuid())
+  date       String
+  weight     Float
+  bodyFat    Float
+  muscleMass Float
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+model Event {
+  id     String @id @default(cuid())
+  title  String
+  date   String
+  time   String
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+model Device {
+  id     String  @id @default(cuid())
+  name   String
+  type   String
+  userId String
+  user   User    @relation(fields: [userId], references: [id])
+  status String  @default("connected")
+}

@@ -2,13 +2,13 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { User, Lock, Mail, Watch, ArrowRight } from 'lucide-react'
+import { Lock, Mail, Watch, ArrowRight, Shield, Zap, Globe, Cpu } from 'lucide-react'
 import Link from 'next/link'
 
 const fitnessGoals = [
-  { id: 'lose-weight', label: 'Lose weight' },
-  { id: 'build-muscle', label: 'Build muscle' },
-  { id: 'stay-fit', label: 'Stay fit' },
+  { id: 'lose-weight', label: 'Fat Loss' },
+  { id: 'build-muscle', label: 'Hypertrophy' },
+  { id: 'stay-fit', label: 'Maintenance' },
 ]
 
 export default function Login() {
@@ -17,83 +17,87 @@ export default function Login() {
   const [loginMethod, setLoginMethod] = useState<'password' | 'otp' | 'wearable'>('password')
   const [selectedGoal, setSelectedGoal] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [isDarkMode, setIsDarkMode] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
-    // Simulate login process
-    setTimeout(() => {
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, loginMethod, selectedGoal })
+      })
+      if (res.ok) {
+        window.location.href = '/dashboard'
+      } else {
+        alert('Authentication failed. Verify credentials.')
+      }
+    } catch (err) {
+      console.error('Login error:', err)
+      alert('Network error in authentication sequence.')
+    } finally {
       setIsLoading(false)
-      // Handle login logic here
-      console.log('Login attempt with:', { email, password, loginMethod, selectedGoal })
-    }, 2000)
+    }
   }
 
   return (
-    <div className={`min-h-screen flex flex-col ${isDarkMode ? 'dark' : ''}`}>
-      <div className="flex-grow flex items-center justify-center bg-gradient-to-br from-blue-900 via-black to-green-900 p-4">
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="glowing-particles"></div>
-          <div className="glowing-lines"></div>
-        </div>
-        
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="z-10 w-full max-w-md"
-        >
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-white mb-2">Deportivo</h1>
-            <p className="text-xl text-blue-300">Login and Elevate Your Performance!</p>
-          </div>
+    <div className="min-h-screen bg-black flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      {/* Background Ambience */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-blue-600/10 rounded-full blur-[160px]" />
+        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-cyan-600/5 rounded-full blur-[140px]" />
+      </div>
 
-          <motion.div
-            className="bg-white bg-opacity-10 backdrop-blur-lg rounded-3xl shadow-2xl overflow-hidden"
-            whileHover={{ boxShadow: "0 0 20px rgba(0, 255, 255, 0.5)" }}
-          >
-            <form onSubmit={handleSubmit} className="p-8 space-y-6">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5 }}
+        className="z-10 w-full max-w-[450px]"
+      >
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 rounded-full px-4 py-1.5 mb-6">
+            <Shield size={12} className="text-blue-500" />
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400">Secure Protocol Access</span>
+          </div>
+          <h1 className="text-5xl font-black text-white tracking-tighter mb-2 uppercase">TERMINAL LOGIN</h1>
+          <p className="text-[10px] font-black text-gray-500 uppercase tracking-[0.4em]">Integrated Athlete Verification</p>
+        </div>
+
+        <div className="bg-gray-900/60 backdrop-blur-3xl border border-gray-800 rounded-[40px] shadow-2xl overflow-hidden relative">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-600" />
+
+          <form onSubmit={handleSubmit} className="p-10 space-y-8">
+            <div className="space-y-6">
               <div>
-                <label htmlFor="email" className="sr-only">Email address</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Mail className="h-5 w-5 text-gray-400" />
-                  </div>
+                <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3 ml-1">Terminal ID (Email)</label>
+                <div className="relative group">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600 group-focus-within:text-blue-500 transition-colors" />
                   <input
-                    id="email"
-                    name="email"
                     type="email"
-                    autoComplete="email"
                     required
-                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white bg-opacity-25 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Email address"
+                    className="w-full bg-black/50 border border-gray-800 focus:border-blue-500/50 rounded-2xl p-4 pl-12 text-sm font-bold text-white outline-none transition-all"
+                    placeholder="Enter unique ID..."
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
               </div>
 
-              <AnimatePresence>
+              <AnimatePresence mode="wait">
                 {loginMethod === 'password' && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
                   >
-                    <label htmlFor="password" className="sr-only">Password</label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Lock className="h-5 w-5 text-gray-400" />
-                      </div>
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3 ml-1">Access Key (Password)</label>
+                    <div className="relative group">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600 group-focus-within:text-blue-500 transition-colors" />
                       <input
-                        id="password"
-                        name="password"
                         type="password"
-                        autoComplete="current-password"
                         required
-                        className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white bg-opacity-25 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder="Password"
+                        className="w-full bg-black/50 border border-gray-800 focus:border-blue-500/50 rounded-2xl p-4 pl-12 text-sm font-bold text-white outline-none transition-all"
+                        placeholder="Enter key sequence..."
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                       />
@@ -101,117 +105,83 @@ export default function Login() {
                   </motion.div>
                 )}
               </AnimatePresence>
+            </div>
 
-              <div className="flex justify-between space-x-4">
+            <div className="flex gap-2 p-1 bg-black/40 rounded-2xl border border-gray-800">
+              {[
+                { id: 'password', label: 'KEY', icon: Lock },
+                { id: 'otp', label: 'OTP', icon: Zap },
+                { id: 'wearable', label: 'WATCH', icon: Watch },
+              ].map((method) => (
                 <button
+                  key={method.id}
                   type="button"
-                  onClick={() => setLoginMethod('password')}
-                  className={`flex-1 py-2 px-4 border rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                    loginMethod === 'password'
-                      ? 'bg-blue-600 text-white border-transparent'
-                      : 'border-gray-300 text-gray-700 bg-white bg-opacity-25 hover:bg-gray-50'
-                  }`}
+                  onClick={() => setLoginMethod(method.id as any)}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${loginMethod === method.id
+                      ? 'bg-blue-600 text-white shadow-lg'
+                      : 'text-gray-600 hover:text-gray-400'
+                    }`}
                 >
-                  Password
+                  <method.icon size={12} />
+                  {method.label}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setLoginMethod('otp')}
-                  className={`flex-1 py-2 px-4 border rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                    loginMethod === 'otp'
-                      ? 'bg-blue-600 text-white border-transparent'
-                      : 'border-gray-300 text-gray-700 bg-white bg-opacity-25 hover:bg-gray-50'
-                  }`}
-                >
-                  OTP
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLoginMethod('wearable')}
-                  className={`flex-1 py-2 px-4 border rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                    loginMethod === 'wearable'
-                      ? 'bg-blue-600 text-white border-transparent'
-                      : 'border-gray-300 text-gray-700 bg-white bg-opacity-25 hover:bg-gray-50'
-                  }`}
-                >
-                  <Watch className="inline-block mr-1 h-4 w-4" />
-                  Wearable
-                </button>
-              </div>
+              ))}
+            </div>
 
-              <div>
-                <p className="text-sm font-medium text-gray-300 mb-2">What is your fitness goal today?</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {fitnessGoals.map((goal) => (
-                    <button
-                      key={goal.id}
-                      type="button"
-                      onClick={() => setSelectedGoal(goal.id)}
-                      className={`py-2 px-4 border rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                        selectedGoal === goal.id
-                          ? 'bg-green-600 text-white border-transparent'
-                          : 'border-gray-300 text-gray-700 bg-white bg-opacity-25 hover:bg-gray-50'
+            <div>
+              <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-4 ml-1">Protocol Initialization Goal</p>
+              <div className="grid grid-cols-3 gap-2">
+                {fitnessGoals.map((goal) => (
+                  <button
+                    key={goal.id}
+                    type="button"
+                    onClick={() => setSelectedGoal(goal.id)}
+                    className={`py-3 rounded-xl text-[9px] font-black uppercase tracking-tighter border transition-all ${selectedGoal === goal.id
+                        ? 'bg-cyan-600/10 border-cyan-500 text-cyan-400'
+                        : 'bg-black/40 border-gray-800 text-gray-600 hover:border-gray-700'
                       }`}
-                    >
-                      {goal.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <motion.button
-                  type="submit"
-                  className={`group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                    selectedGoal ? 'animate-pulse' : ''
-                  }`}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                  ) : (
-                    <>
-                      <span className="absolute left-0 inset-y-0 flex items-center pl-3">
-                        <ArrowRight className="h-5 w-5 text-blue-500 group-hover:text-blue-400" aria-hidden="true" />
-                      </span>
-                      Sign in
-                    </>
-                  )}
-                </motion.button>
-              </div>
-            </form>
-
-            <div className="px-8 py-4 bg-gray-50 bg-opacity-10 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center">
-              <div className="text-sm">
-                <a href="#" className="font-medium text-blue-600 hover:text-blue-500">
-                  Forgot your password?
-                </a>
-              </div>
-              <div className="mt-3 sm:mt-0">
-                <Link
-                  href="/signup"
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                >
-                  New here? Sign Up
-                </Link>
+                  >
+                    {goal.label}
+                  </button>
+                ))}
               </div>
             </div>
-          </motion.div>
-        </motion.div>
 
-        <button
-          onClick={() => setIsDarkMode(!isDarkMode)}
-          className="absolute top-4 right-4 p-2 rounded-full bg-gray-800 text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
-        >
-          {isDarkMode ? '☀️' : '🌙'}
-        </button>
-      </div>
+            <motion.button
+              type="submit"
+              disabled={isLoading}
+              className="w-full bg-white text-black font-black py-4 rounded-2xl text-[11px] uppercase tracking-[0.3em] transition-all hover:scale-[1.02] active:scale-95 shadow-xl shadow-white/5 disabled:opacity-50 group flex items-center justify-center gap-3"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              {isLoading ? (
+                <Cpu className="animate-spin h-5 w-5" />
+              ) : (
+                <>
+                  Connect Terminal
+                  <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                </>
+              )}
+            </motion.button>
+          </form>
+
+          <div className="px-10 py-6 bg-black/40 border-t border-gray-800 flex flex-col gap-4">
+            <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest">
+              <a href="#" className="text-gray-600 hover:text-blue-400 transition-colors underline decoration-gray-800">
+                Reset Key
+              </a>
+              <Link href="/signup" className="text-blue-500 hover:text-blue-400 transition-colors flex items-center gap-2">
+                New Terminal Access <ArrowRight size={12} />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-12 flex justify-center gap-8 text-[10px] font-black text-gray-700 uppercase tracking-[0.4em]">
+          <span className="flex items-center gap-2"><Globe size={14} /> Global Node A</span>
+          <span className="flex items-center gap-2"><Lock size={14} /> AES-256 SYNC</span>
+        </div>
+      </motion.div>
     </div>
   )
 }
-

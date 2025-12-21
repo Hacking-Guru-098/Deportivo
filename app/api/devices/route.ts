@@ -1,0 +1,37 @@
+import { NextResponse } from 'next/server'
+import prisma from '@/lib/prisma'
+
+export async function GET() {
+    try {
+        const devices = await prisma.device.findMany()
+        return NextResponse.json(devices)
+    } catch (error) {
+        console.error('Devices GET error:', error)
+        return NextResponse.json({ error: 'Failed to fetch devices' }, { status: 500 })
+    }
+}
+
+export async function POST(request: Request) {
+    try {
+        const { name, type } = await request.json()
+        const user = await prisma.user.findFirst()
+        if (!user) return NextResponse.json({ error: 'No user found' }, { status: 404 })
+
+        const existing = await prisma.device.findFirst({
+            where: { name, userId: user.id }
+        })
+
+        if (existing) {
+            // Toggle: Delete if exists
+            await prisma.device.delete({ where: { id: existing.id } })
+            return NextResponse.json({ success: true, connected: false })
+        }
+
+        const device = await prisma.device.create({
+            data: { name, type, userId: user.id }
+        })
+        return NextResponse.json({ ...device, connected: true })
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to toggle device' }, { status: 500 })
+    }
+}

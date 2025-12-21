@@ -1,0 +1,38 @@
+import { NextResponse } from 'next/server'
+import prisma from '@/lib/prisma'
+
+export async function GET() {
+    try {
+        const meals = await prisma.meal.findMany({
+            orderBy: {
+                date: 'desc'
+            }
+        })
+        return NextResponse.json(meals)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to fetch meals' }, { status: 500 })
+    }
+}
+
+export async function POST(request: Request) {
+    try {
+        const { name, calories, protein, carbs, fat, date, userId } = await request.json()
+        const user = await prisma.user.findFirst()
+        if (!user) return NextResponse.json({ error: 'No user found' }, { status: 404 })
+
+        const meal = await prisma.meal.create({
+            data: {
+                name,
+                calories,
+                protein,
+                carbs,
+                fat,
+                date: date || new Date().toISOString().split('T')[0],
+                userId: userId || user.id,
+            }
+        })
+        return NextResponse.json(meal)
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed to create meal' }, { status: 500 })
+    }
+}
