@@ -162,9 +162,10 @@ export default function WorkoutPlanner() {
     try {
       const res = await fetch('/api/workouts')
       const data = await res.json()
-      setWorkouts(data)
+      setWorkouts(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('Failed to fetch workouts:', err)
+      setWorkouts([])
     } finally {
       setLoading(false)
     }

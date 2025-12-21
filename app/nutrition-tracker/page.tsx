@@ -27,9 +27,10 @@ export default function NutritionTracker() {
     try {
       const res = await fetch('/api/nutrition')
       const data = await res.json()
-      setMeals(data)
+      setMeals(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('Failed to fetch meals:', err)
+      setMeals([])
     } finally {
       setLoading(false)
     }
