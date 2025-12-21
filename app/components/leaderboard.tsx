@@ -11,7 +11,8 @@ export default function Leaderboard() {
     useEffect(() => {
         fetch('/api/leaderboard')
             .then(res => res.json())
-            .then(setData)
+            .then(data => setData(Array.isArray(data) ? data : []))
+            .catch(() => setData([]))
             .finally(() => setLoading(false))
     }, [])
 

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
     try {
         // Get user's recent workouts to suggest something new or focused
@@ -52,7 +54,8 @@ export async function GET() {
         }
 
         return NextResponse.json(selected)
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to get recommendations' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Recommendations GET error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to get recommendations' }, { status: 500 })
     }
 }

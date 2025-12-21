@@ -31,9 +31,10 @@ export default function ProgressTracker() {
     try {
       const res = await fetch('/api/measurements')
       const data = await res.json()
-      setMeasurements(data)
+      setMeasurements(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('Failed to fetch measurements:', err)
+      setMeasurements([])
     } finally {
       setLoading(false)
     }

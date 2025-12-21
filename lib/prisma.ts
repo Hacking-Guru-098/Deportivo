@@ -2,11 +2,14 @@ import { PrismaClient } from '@prisma/client'
 import path from 'path'
 
 const prismaClientSingleton = () => {
+  // Use absolute path for SQLite to work correctly on Vercel
   const dbPath = path.join(process.cwd(), 'prisma', 'dev.db')
+  const url = process.env.DATABASE_URL || `file:${dbPath}`
+
   return new PrismaClient({
     datasources: {
       db: {
-        url: process.env.DATABASE_URL || `file:${dbPath}`
+        url: url
       }
     }
   })

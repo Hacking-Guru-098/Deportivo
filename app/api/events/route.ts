@@ -1,15 +1,17 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
     try {
         const events = await prisma.event.findMany({
             orderBy: { date: 'asc' }
         })
         return NextResponse.json(events)
-    } catch (error) {
+    } catch (error: any) {
         console.error('Events GET error:', error)
-        return NextResponse.json({ error: 'Failed to fetch events' }, { status: 500 })
+        return NextResponse.json({ error: error.message || 'Failed to fetch events' }, { status: 500 })
     }
 }
 

@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(request: Request) {
     try {
         const { content } = await request.json()
@@ -21,7 +23,8 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json({ sender: 'coach', content: response })
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to process AI message' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Coach POST error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to process AI message' }, { status: 500 })
     }
 }

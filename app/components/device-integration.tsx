@@ -25,9 +25,10 @@ export default function DeviceIntegration() {
     try {
       const res = await fetch('/api/devices')
       const data = await res.json()
-      setConnectedDevices(data)
+      setConnectedDevices(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('Failed to fetch devices:', err)
+      setConnectedDevices([])
     } finally {
       setLoading(false)
     }
@@ -72,8 +73,8 @@ export default function DeviceIntegration() {
             transition={{ duration: 0.3, delay: index * 0.05 }}
             onClick={() => toggleDevice(device)}
             className={`relative group flex items-center p-4 rounded-2xl border-2 transition-all overflow-hidden ${isConnected(device.name)
-                ? 'bg-blue-600/10 border-blue-500/50 shadow-lg shadow-blue-500/10'
-                : 'bg-gray-700/30 border-gray-600/50 hover:border-gray-500 text-gray-400 hover:text-gray-200'
+              ? 'bg-blue-600/10 border-blue-500/50 shadow-lg shadow-blue-500/10'
+              : 'bg-gray-700/30 border-gray-600/50 hover:border-gray-500 text-gray-400 hover:text-gray-200'
               }`}
           >
             {isConnected(device.name) && (

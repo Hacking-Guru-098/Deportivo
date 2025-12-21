@@ -53,9 +53,10 @@ export default function Community() {
     try {
       const res = await fetch('/api/community/posts')
       const data = await res.json()
-      setPosts(data)
+      setPosts(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('Failed to fetch posts:', err)
+      setPosts([])
     } finally {
       setLoading(false)
     }
@@ -185,8 +186,8 @@ export default function Community() {
                     key={tag}
                     onClick={() => setSelectedTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag])}
                     className={`px-3 py-1.5 rounded-xl text-[10px] font-black transition-all border ${selectedTags.includes(tag)
-                        ? 'bg-cyan-500 border-cyan-400 text-white shadow-lg shadow-cyan-500/20'
-                        : 'bg-gray-800/50 border-gray-700 text-gray-400 hover:border-gray-500'
+                      ? 'bg-cyan-500 border-cyan-400 text-white shadow-lg shadow-cyan-500/20'
+                      : 'bg-gray-800/50 border-gray-700 text-gray-400 hover:border-gray-500'
                       }`}
                   >
                     #{tag.toUpperCase()}

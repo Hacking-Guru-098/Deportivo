@@ -21,7 +21,8 @@ export default function Gamification() {
   useEffect(() => {
     fetch('/api/workouts')
       .then(res => res.json())
-      .then(setWorkouts)
+      .then(data => setWorkouts(Array.isArray(data) ? data : []))
+      .catch(() => setWorkouts([]))
       .finally(() => setLoading(false))
   }, [])
 
@@ -117,9 +118,9 @@ export default function Gamification() {
                   animate={{ width: `${Math.min((achievement.progress / achievement.total) * 100, 100)}%` }}
                   transition={{ duration: 1, delay: 0.5 }}
                   className={`absolute top-0 left-0 h-full rounded-full bg-gradient-to-r ${achievement.color === 'blue' ? 'from-blue-600 to-blue-400' :
-                      achievement.color === 'green' ? 'from-green-600 to-green-400' :
-                        achievement.color === 'purple' ? 'from-purple-600 to-purple-400' :
-                          'from-yellow-600 to-yellow-400'
+                    achievement.color === 'green' ? 'from-green-600 to-green-400' :
+                      achievement.color === 'purple' ? 'from-purple-600 to-purple-400' :
+                        'from-yellow-600 to-yellow-400'
                     }`}
                 />
               </div>
