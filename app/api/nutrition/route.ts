@@ -9,8 +9,9 @@ export async function GET() {
             }
         })
         return NextResponse.json(meals)
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to fetch meals' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Nutrition GET error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to fetch meals' }, { status: 500 })
     }
 }
 
@@ -32,7 +33,8 @@ export async function POST(request: Request) {
             }
         })
         return NextResponse.json(meal)
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to create meal' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Nutrition POST error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to create meal' }, { status: 500 })
     }
 }

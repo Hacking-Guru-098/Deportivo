@@ -13,7 +13,7 @@ type Widget = {
 
 const WorkoutSummary = ({ data }: { data: any[] }) => {
   const today = new Date().toISOString().split('T')[0]
-  const todayWorkout = data.find(w => w.date === today)
+  const todayWorkout = Array.isArray(data) ? data.find(w => w.date === today) : null
 
   return (
     <div className="bg-gray-900/40 rounded-xl p-4 border border-gray-700">
@@ -41,7 +41,7 @@ const WorkoutSummary = ({ data }: { data: any[] }) => {
 }
 
 const NutritionTrackerWidget = ({ meals }: { meals: any[] }) => {
-  const totalCals = meals.reduce((acc, m) => acc + (m.calories || 0), 0)
+  const totalCals = Array.isArray(meals) ? meals.reduce((acc, m) => acc + (m.calories || 0), 0) : 0
   const goalCals = 2500
   const percentage = Math.min((totalCals / goalCals) * 100, 100)
 
@@ -117,8 +117,8 @@ export default function CustomizableDashboard() {
       fetch('/api/workouts').then(res => res.json()),
       fetch('/api/nutrition').then(res => res.json())
     ]).then(([wData, mData]) => {
-      setWorkouts(wData)
-      setMeals(mData)
+      setWorkouts(Array.isArray(wData) ? wData : [])
+      setMeals(Array.isArray(mData) ? mData : [])
     }).finally(() => setLoading(false))
   }, [])
 

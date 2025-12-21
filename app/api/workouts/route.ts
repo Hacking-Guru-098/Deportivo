@@ -12,8 +12,9 @@ export async function GET() {
             }
         })
         return NextResponse.json(workouts)
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to fetch workouts' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Workouts GET error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to fetch workouts' }, { status: 500 })
     }
 }
 
@@ -44,7 +45,8 @@ export async function POST(request: Request) {
             }
         })
         return NextResponse.json(workout)
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to create workout' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Workouts POST error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to create workout' }, { status: 500 })
     }
 }

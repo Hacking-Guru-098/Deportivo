@@ -5,9 +5,9 @@ export async function GET() {
     try {
         const devices = await prisma.device.findMany()
         return NextResponse.json(devices)
-    } catch (error) {
+    } catch (error: any) {
         console.error('Devices GET error:', error)
-        return NextResponse.json({ error: 'Failed to fetch devices' }, { status: 500 })
+        return NextResponse.json({ error: error.message || 'Failed to fetch devices' }, { status: 500 })
     }
 }
 
@@ -31,7 +31,8 @@ export async function POST(request: Request) {
             data: { name, type, userId: user.id }
         })
         return NextResponse.json({ ...device, connected: true })
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to toggle device' }, { status: 500 })
+    } catch (error: any) {
+        console.error('Devices POST error:', error)
+        return NextResponse.json({ error: error.message || 'Failed to update device' }, { status: 500 })
     }
 }
